@@ -1,0 +1,580 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>重庆到川西自驾旅游行程</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Vue.js -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    
+    <!-- 配置Tailwind自定义颜色 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#f97316',
+                        dark: '#1e293b',
+                        light: '#f8fafc'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .card-shadow {
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            }
+            .nav-active {
+                @apply bg-primary text-white border-l-4 border-secondary;
+            }
+        }
+    </style>
+    
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        .section {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .timeline-dot::before {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background-color: #2563eb;
+            left: -8px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+        
+        .timeline-line::before {
+            content: '';
+            position: absolute;
+            width: 2px;
+            height: 100%;
+            background-color: #e2e8f0;
+            left: 0;
+            top: 0;
+        }
+        
+        /* 模态框样式 */
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+        
+        .modal img {
+            max-height: 90vh;
+            max-width: 90vw;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+    <div id="app">
+        <!-- 顶部导航栏 -->
+        <header class="fixed top-0 left-0 right-0 bg-white bg-opacity-95 shadow-md z-50 transition-all duration-300">
+            <div class="container mx-auto px-3 py-2 flex justify-between items-center">
+                <h1 class="text-lg font-bold text-primary">
+                    <i class="fa fa-car mr-1"></i>川西自驾行程
+                </h1>
+                <button @click="toggleSidebar" class="md:hidden text-gray-700 focus:outline-none">
+                    <i class="fa fa-bars text-lg"></i>
+                </button>
+            </div>
+        </header>
+        <div class="container mx-auto pt-12 flex flex-col md:flex-row">
+            <!-- 侧边导航 -->
+            <aside id="sidebar" :class="{'transform -translate-x-full': !showSidebar, 'transform translate-x-0': showSidebar}" class="md:w-56 bg-white shadow-lg fixed md:static h-full left-0 top-12 md:translate-x-0 transition-transform duration-300 z-40 overflow-y-auto">
+                <nav class="p-3">
+                    <h2 class="text-base font-semibold mb-3 text-gray-700 border-b pb-1">行程日期</h2>
+                    <ul class="space-y-1">
+                        <li v-for="day in days" :key="day.id">
+                            <a :href="'#' + day.id" @click="closeSidebar" class="block px-3 py-2 rounded hover:bg-gray-100 transition-colors text-sm">
+                                <i class="fa fa-calendar-o mr-1"></i>{{ day.date }}
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </aside>
+            <!-- 主内容区 -->
+            <main class="flex-1 md:ml-56 p-3">
+                <!-- 封面图 -->
+                <div class="relative h-48 rounded-lg overflow-hidden mb-6 shadow-md">
+                    <img :src="coverImage" alt="川西风景" class="w-full h-full object-cover cursor-pointer" @click="openModal(coverImage)">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end">
+                        <div class="p-4 text-white">
+                            <h1 class="text-xl font-bold mb-1 text-shadow">重庆到川西自驾之旅</h1>
+                            <p class="text-sm opacity-90">9月30日 - 10月7日 · 8天7晚</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- 行程总览 -->
+                <div class="bg-white rounded-lg p-4 mb-6 shadow-md section">
+                    <h2 class="text-lg font-bold mb-3 text-primary">行程总览</h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div v-for="(item, index) in overview" :key="index" :class="item.bg" class="p-3 rounded-lg">
+                            <div :class="item.iconColor" class="text-xl mb-1"><i :class="item.icon"></i></div>
+                            <h3 class="text-sm font-semibold text-gray-700">{{ item.title }}</h3>
+                            <p class="text-base font-bold">{{ item.value }}</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- 每日行程 -->
+                <section v-for="day in days" :key="day.id" :id="day.id" class="mb-8 section">
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                        <div class="bg-primary text-white p-4">
+                            <h2 class="text-lg font-bold">{{ day.date }}</h2>
+                            <p class="opacity-90 text-sm">{{ day.subtitle }}</p>
+                        </div>
+                        <div class="p-4">
+                            <div v-if="day.wakeup" class="mb-3">
+                                <h3 class="text-sm font-semibold text-gray-700">起床时间：{{ day.wakeup }}</h3>
+                            </div>
+                            <div v-if="day.highlights" class="mb-4">
+                                <h3 class="text-base font-semibold mb-2 text-gray-700">行程亮点</h3>
+                                <div :class="day.highlights.length > 2 ? 'grid-cols-2' : 'grid-cols-2'" class="grid gap-3">
+                                    <div v-for="highlight in day.highlights" :key="highlight.name" class="bg-gray-50 p-2 rounded-lg text-center">
+                                        <img :src="highlight.img" :alt="highlight.name" class="w-full h-32 object-cover rounded mb-1 cursor-pointer" @click="openModal(highlight.img)">
+                                        <p class="text-sm font-medium">{{ highlight.name }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div v-if="day.timeline" class="relative pl-6 timeline-line">
+                                <div v-for="(item, index) in day.timeline" :key="index" :class="{'mb-6': index < day.timeline.length - 1}" class="relative timeline-dot">
+                                    <div class="bg-blue-50 p-3 rounded-lg">
+                                        <div class="flex justify-between items-start mb-1">
+                                            <h4 class="font-semibold text-base">{{ item.title }}</h4>
+                                            <span v-if="item.time" class="bg-blue-100 text-primary text-xs px-2 py-1 rounded">{{ item.time }}</span>
+                                        </div>
+                                        <div v-if="item.details" class="grid grid-cols-2 gap-2 text-xs">
+                                            <div v-for="(detail, dkey) in item.details" :key="dkey"><span class="text-gray-600">{{ detail.key }}：</span>{{ detail.value }}</div>
+                                        </div>
+                                        <p v-if="item.desc" class="mt-1 text-gray-700 text-sm">{{ item.desc }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div v-else class="flex flex-col gap-4">
+                                <div v-if="day.image">
+                                    <img :src="day.image.src" :alt="day.image.alt" class="w-full h-48 object-cover rounded-lg shadow-md cursor-pointer" @click="openModal(day.image.src)">
+                                </div>
+                                <div>
+                                    <div class="space-y-4">
+                                        <div v-for="(item, index) in day.items" :key="index" class="bg-blue-50 p-3 rounded-lg">
+                                            <div class="flex justify-between items-start mb-1">
+                                                <h4 class="font-semibold text-base">{{ item.title }}</h4>
+                                                <span v-if="item.time" class="bg-blue-100 text-primary text-xs px-2 py-1 rounded">{{ item.time }}</span>
+                                            </div>
+                                            <div v-if="item.details" class="grid grid-cols-2 gap-2 text-xs">
+                                                <div v-for="(detail, dkey) in item.details" :key="dkey"><span class="text-gray-600">{{ detail.key }}：</span>{{ detail.value }}</div>
+                                            </div>
+                                            <p v-if="item.desc" class="mt-1 text-gray-700 text-sm">{{ item.desc }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- 旅行小贴士 -->
+                <section class="mb-8 section">
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                        <div class="bg-secondary text-white p-4">
+                            <h2 class="text-lg font-bold">旅行小贴士</h2>
+                        </div>
+                        <div class="p-4">
+                            <div class="grid grid-cols-1 gap-4">
+                                <div v-for="tip in tips" :key="tip.title">
+                                    <h3 class="text-base font-semibold mb-2 text-gray-700 flex items-center">
+                                        <i :class="tip.icon + ' mr-1'"></i>{{ tip.title }}
+                                    </h3>
+                                    <ul class="space-y-1 text-gray-700 text-sm">
+                                        <li v-for="item in tip.items" :key="item" class="flex items-start">
+                                            <i class="fa fa-check-circle text-green-500 mt-1 mr-1"></i>
+                                            <span>{{ item }}</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+        <!-- 页脚 -->
+        <footer class="bg-dark text-white py-6">
+            <div class="container mx-auto px-3">
+                <div class="text-center">
+                    <h3 class="text-base font-bold mb-3">川西自驾之旅</h3>
+                    <p class="opacity-80 mb-4 text-sm">祝您旅途愉快，一路平安！</p>
+                    <div class="flex justify-center space-x-3">
+                        <a href="#" class="text-white hover:text-primary transition-colors">
+                            <i class="fa fa-map-o text-lg"></i>
+                        </a>
+                        <a href="#" class="text-white hover:text-primary transition-colors">
+                            <i class="fa fa-phone text-lg"></i>
+                        </a>
+                        <a href="#" class="text-white hover:text-primary transition-colors">
+                            <i class="fa fa-camera text-lg"></i>
+                        </a>
+                    </div>
+                    <p class="mt-4 text-xs opacity-60">© 2023 川西自驾行程规划</p>
+                </div>
+            </div>
+        </footer>
+        <!-- 回到顶部按钮 -->
+        <button id="back-to-top" class="fixed bottom-4 right-4 bg-primary text-white w-10 h-10 rounded-full flex items-center justify-center shadow-md opacity-0 invisible transition-all duration-300 z-50">
+            <i class="fa fa-arrow-up"></i>
+        </button>
+        
+        <!-- 图片预览模态框 -->
+        <div v-if="showModal" @click="closeModal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 modal">
+            <img :src="currentImage" alt="预览图片" class="rounded-lg shadow-xl" @click.stop>
+        </div>
+    </div>
+    
+    <script>
+        const { createApp } = Vue;
+        
+        createApp({
+            data() {
+                return {
+                    showSidebar: false,
+                    showModal: false,
+                    currentImage: '',
+                    coverImage: 'https://picsum.photos/id/10/1600/900',
+                    overview: [
+                        { bg: 'bg-blue-50', iconColor: 'text-primary', icon: 'fa fa-map-marker', title: '总行程', value: '约2000公里' },
+                        { bg: 'bg-orange-50', iconColor: 'text-secondary', icon: 'fa fa-calendar', title: '天数', value: '8天7晚' },
+                        { bg: 'bg-green-50', iconColor: 'text-green-600', icon: 'fa fa-camera', title: '景点', value: '15+ 个' },
+                        { bg: 'bg-purple-50', iconColor: 'text-purple-600', icon: 'fa fa-flag', title: '途经地', value: '8+ 个城市' }
+                    ],
+                    days: [
+                        {
+                            id: 'day-930',
+                            date: '9月30日',
+                            subtitle: '重庆杨家坪出发',
+                            image: { src: 'https://picsum.photos/id/1036/800/600', alt: '重庆夜景' },
+                            items: [
+                                {
+                                    title: '出发日',
+                                    details: [
+                                        { key: '出发时间', value: '22:00 从重庆杨家坪出发' },
+                                        { key: '行程距离', value: '约500公里' },
+                                        { key: '驾驶时间', value: '约9小时' },
+                                        { key: '备注', value: '夜间驾驶请注意安全，建议轮流驾驶，适当休息。' }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            id: 'day-1001',
+                            date: '10月1日',
+                            subtitle: '红海子 → 加尕措垭口 → 塔公草原 → 姑弄村（住宿）',
+                            highlights: [
+                                { img: 'https://picsum.photos/id/10/300/200', name: '红海子' },
+                                { img: 'https://picsum.photos/id/29/300/200', name: '加尕措垭口' },
+                                { img: 'https://picsum.photos/id/28/300/200', name: '塔公草原' },
+                                { img: 'https://picsum.photos/id/27/300/200', name: '姑弄村' }
+                            ],
+                            timeline: [
+                                { title: '抵达红海子', time: '07:00', details: [{ key: '游玩时长', value: '1小时' }, { key: '海拔', value: '4100米' }], desc: '红海子位于康定折多山以西，是一处高原海子，湖面湛蓝，周边有雪山映衬，风景绝美。' },
+                                { title: '前往加尕措垭口', time: '08:30', details: [{ key: '距离', value: '约30公里' }, { key: '驾驶时间', value: '1小时' }] },
+                                { title: '加尕措垭口游览', time: '09:30', details: [{ key: '游玩时长', value: '1.5小时' }, { key: '海拔', value: '4200米' }], desc: '加尕措是一个高山湖泊，垭口视野开阔，可远眺贡嘎雪山，是摄影爱好者的天堂。' },
+                                { title: '前往塔公草原', time: '11:00', details: [{ key: '距离', value: '约40公里' }, { key: '驾驶时间', value: '1小时' }] },
+                                { title: '塔公草原游览', time: '12:00', details: [{ key: '游玩时长', value: '2小时（含午餐）' }, { key: '海拔', value: '3730米' }], desc: '塔公草原是甘孜州最著名的草原之一，"塔公"意为"菩萨喜欢的地方"，草原广袤，牛羊成群。' },
+                                { title: '前往姑弄村', time: '14:00', details: [{ key: '距离', value: '约15公里' }, { key: '驾驶时间', value: '30分钟' }] },
+                                { title: '抵达姑弄村（住宿）', time: '14:30', details: [{ key: '游玩时长', value: '全天' }, { key: '海拔', value: '3800米' }], desc: '姑弄村是一个宁静的高原村落，可欣赏到美丽的草原风光和雪山景色，适合放松休息。' }
+                            ]
+                        },
+                        // 其他天的数据类似地提取为对象
+                        {
+                            id: 'day-1002',
+                            date: '10月2日',
+                            subtitle: '姑弄村 → 理塘 → 措卡湖 → 新龙（住宿）',
+                            wakeup: '08:30',
+                            highlights: [
+                                { img: 'https://picsum.photos/id/26/300/200', name: '天路十八弯' },
+                                { img: 'https://picsum.photos/id/25/300/200', name: '理塘' },
+                                { img: 'https://picsum.photos/id/24/300/200', name: '措卡湖' },
+                                { img: 'https://picsum.photos/id/23/300/200', name: '铁匠山垭口' }
+                            ],
+                            timeline: [
+                                { title: '姑弄村出发', time: '09:30' },
+                                { title: '途经高尔寺神山、雅江县', time: '10:30-12:00', details: [{ key: '距离', value: '约80公里' }, { key: '驾驶时间', value: '2小时' }, { key: '海拔', value: '4412米（高尔寺山）' }] },
+                                { title: '天路十八弯、剪子弯山观景台', time: '12:30-14:00', details: [{ key: '游玩时长', value: '1.5小时' }, { key: '海拔', value: '4659米（剪子弯山）' }], desc: '天路十八弯是川藏线上著名的盘山公路，弯道密集，剪子弯山观景台可俯瞰壮丽的公路景观。' },
+                                { title: '卡子拉山观景平台', time: '15:00-15:40', details: [{ key: '游玩时长', value: '40分钟' }, { key: '海拔', value: '4718米' }, { key: '距离', value: '约50公里' }], desc: '卡子拉山是理塘县与雅江县的分界山，因海拔较高，树木稀少，主要是高山草甸。' },
+                                { title: '理塘游览（东城门、长青春科尔寺）', time: '16:30-18:30', details: [{ key: '游玩时长', value: '2小时（含晚餐）' }, { key: '海拔', value: '4014米' }, { key: '距离', value: '约30公里' }], desc: '理塘是"世界高城"，长青春科尔寺是康区第一大格鲁派寺院，气势恢宏。' },
+                                { title: '前往措卡湖', time: '18:30', details: [{ key: '距离', value: '约100公里' }, { key: '驾驶时间', value: '2.5小时' }] },
+                                { title: '措卡湖游览', time: '21:00-21:30', details: [{ key: '游玩时长', value: '30分钟' }, { key: '海拔', value: '3800米' }], desc: '措卡湖有"人间仙境，九天瑶池"之称，湖水晶莹剔透，周围山形奇特。' },
+                                { title: '前往新龙县（住宿）', time: '21:30', details: [{ key: '距离', value: '约30公里' }, { key: '驾驶时间', value: '1小时' }, { key: '抵达时间', value: '22:30' }] }
+                            ]
+                        },
+                        {
+                            id: 'day-1003',
+                            date: '10月3日',
+                            subtitle: '新龙 → 色达 → 壤塘县（住宿）',
+                            wakeup: '08:30',
+                            highlights: [
+                                { img: 'https://picsum.photos/id/22/300/200', name: '色达佛学院' },
+                                { img: 'https://picsum.photos/id/21/300/200', name: '壤塘县' }
+                            ],
+                            timeline: [
+                                { title: '新龙县出发', time: '09:30' },
+                                { title: '前往色达', time: '09:30-13:30', details: [{ key: '距离', value: '约200公里' }, { key: '驾驶时间', value: '4小时' }] },
+                                { title: '色达游览（14:00入场）', time: '14:00-17:00', details: [{ key: '游玩时长', value: '3小时' }, { key: '海拔', value: '3893米' }], desc: '色达佛学院是世界上最大的藏传佛学院之一，数以千计的红色僧房密布山坡，场面壮观。' },
+                                { title: '前往壤塘县（住宿）', time: '17:00', details: [{ key: '距离', value: '约120公里' }, { key: '驾驶时间', value: '3小时' }, { key: '抵达时间', value: '20:00' }] }
+                            ]
+                        },
+                        {
+                            id: 'day-1004',
+                            date: '10月4日',
+                            subtitle: '壤塘县 → 莲宝叶则 → 麦尔玛镇（住宿）',
+                            wakeup: '08:30',
+                            highlights: [
+                                { img: 'https://picsum.photos/id/20/300/200', name: '莲宝叶则' },
+                                { img: 'https://picsum.photos/id/19/300/200', name: '麦尔玛镇' }
+                            ],
+                            timeline: [
+                                { title: '壤塘县出发', time: '09:30' },
+                                { title: '前往莲宝叶则', time: '09:30-11:30', details: [{ key: '距离', value: '约100公里' }, { key: '驾驶时间', value: '2小时' }] },
+                                { title: '莲宝叶则游览', time: '11:30-16:00', details: [{ key: '游玩时长', value: '4.5小时（含午餐）' }, { key: '海拔', value: '4000-5000米' }], desc: '莲宝叶则是安多地区神山之首，意为"尊严的玉石之峰"，景区内山峰雄伟，湖泊清澈。' },
+                                { title: '前往麦尔玛镇（住宿）', time: '16:00', details: [{ key: '距离', value: '约80公里' }, { key: '驾驶时间', value: '2小时' }, { key: '抵达时间', value: '18:00' }] }
+                            ]
+                        },
+                        {
+                            id: 'day-1005',
+                            date: '10月5日',
+                            subtitle: '麦尔玛镇 → 若尔盖 → 理县（住宿）',
+                            wakeup: '08:30',
+                            highlights: [
+                                { img: 'https://picsum.photos/id/18/300/200', name: '若尔盖草原' },
+                                { img: 'https://picsum.photos/id/17/300/200', name: '理县' }
+                            ],
+                            timeline: [
+                                { title: '麦尔玛镇出发', time: '09:30' },
+                                { title: '前往若尔盖', time: '09:30-11:30', details: [{ key: '距离', value: '约120公里' }, { key: '驾驶时间', value: '2小时' }] },
+                                { title: '若尔盖游览', time: '11:30-14:30', details: [{ key: '游玩时长', value: '3小时（含午餐）' }, { key: '海拔', value: '3300米' }], desc: '若尔盖草原是中国第二大草原，素有"川西北高原的绿洲"之称，夏季绿草如茵，牛羊成群。' },
+                                { title: '前往理县（住宿）', time: '14:30', details: [{ key: '距离', value: '约300公里' }, { key: '驾驶时间', value: '6小时' }, { key: '抵达时间', value: '20:30' }] }
+                            ]
+                        },
+                        {
+                            id: 'day-1006',
+                            date: '10月6日',
+                            subtitle: '理县 → 成都一日游',
+                            wakeup: '08:30',
+                            highlights: [
+                                { img: 'https://picsum.photos/id/16/300/200', name: '宽窄巷子' },
+                                { img: 'https://picsum.photos/id/15/300/200', name: '锦里' },
+                                { img: 'https://picsum.photos/id/14/300/200', name: '武侯祠' },
+                                { img: 'https://picsum.photos/id/13/300/200', name: '春熙路' }
+                            ],
+                            timeline: [
+                                { title: '理县出发前往成都', time: '09:30-11:30', details: [{ key: '距离', value: '约180公里' }, { key: '驾驶时间', value: '2小时' }] },
+                                { title: '宽窄巷子游览', time: '12:00-13:30', details: [{ key: '游玩时长', value: '1.5小时（含午餐）' }], desc: '宽窄巷子是成都遗留下来的较成规模的清朝古街道，由宽巷子、窄巷子和井巷子三条平行排列的老式街道组成。' },
+                                { title: '武侯祠、锦里游览', time: '14:00-17:30', details: [{ key: '游玩时长', value: '3.5小时' }], desc: '武侯祠是中国唯一的君臣合祀祠庙，由武侯祠、汉昭烈庙及惠陵组成。锦里是仿古商业街，紧邻武侯祠，有很多成都特色小吃。' },
+                                { title: '春熙路游览（住宿成都）', time: '18:00-21:00', details: [{ key: '游玩时长', value: '3小时（含晚餐）' }, { key: '抵达住宿点时间', value: '21:30' }], desc: '春熙路是成都最繁华的商业步行街，汇集了众多商场、餐厅和特色店铺，是感受成都都市生活的好去处。' }
+                            ]
+                        },
+                        {
+                            id: 'day-1007',
+                            date: '10月7日',
+                            subtitle: '返回重庆杨家坪',
+                            wakeup: '08:30',
+                            image: { src: 'https://picsum.photos/id/12/800/600', alt: '重庆风光' },
+                            items: [
+                                { title: '成都出发', time: '09:30' },
+                                {
+                                    title: '返回重庆杨家坪',
+                                    details: [
+                                        { key: '距离', value: '约300公里' },
+                                        { key: '驾驶时间', value: '约4.5小时' },
+                                        { key: '预计抵达时间', value: '14:00左右' }
+                                    ],
+                                    desc: '结束愉快的川西自驾之旅，返回重庆温馨的家。请注意返程高峰可能出现的交通拥堵，提前规划好休息站点。'
+                                }
+                            ]
+                        }
+                    ],
+                    tips: [
+                        {
+                            title: '高原反应预防',
+                            icon: 'fa fa-medkit text-red-500',
+                            items: [
+                                '提前一周服用红景天，抵达后前三天不要洗澡',
+                                '避免剧烈运动，多饮水，多吃水果',
+                                '随身携带氧气瓶，出现严重不适及时就医'
+                            ]
+                        },
+                        {
+                            title: '自驾注意事项',
+                            icon: 'fa fa-car text-blue-500',
+                            items: [
+                                '提前检查车辆状况，备好防滑链、拖车绳等工具',
+                                '高原地区路况复杂，谨慎驾驶，遵守限速规定',
+                                '轮流驾驶，避免疲劳，每日驾驶时间不超过8小时'
+                            ]
+                        },
+                        {
+                            title: '必备物品',
+                            icon: 'fa fa-suitcase text-purple-500',
+                            items: [
+                                '保暖衣物（早晚温差大）、防晒霜、墨镜、帽子',
+                                '常用药品（感冒药、肠胃药、晕车药等）',
+                                '身份证、驾驶证、行驶证等证件随身携带'
+                            ]
+                        },
+                        {
+                            title: '饮食建议',
+                            icon: 'fa fa-utensils text-orange-500',
+                            items: [
+                                '饮食以清淡为主，避免暴饮暴食',
+                                '品尝当地特色美食时，注意卫生情况',
+                                '适量饮用酥油茶、青稞酒，有助于适应高原'
+                            ]
+                        }
+                    ]
+                };
+            },
+            methods: {
+                toggleSidebar() {
+                    this.showSidebar = !this.showSidebar;
+                },
+                closeSidebar() {
+                    if (window.innerWidth < 768) {
+                        this.showSidebar = false;
+                    }
+                },
+                openModal(image) {
+                    this.currentImage = image;
+                    this.showModal = true;
+                },
+                closeModal() {
+                    this.showModal = false;
+                }
+            },
+            mounted() {
+                // 滚动动画和导航激活逻辑
+                const sections = document.querySelectorAll('.section');
+                const backToTop = document.getElementById('back-to-top');
+                const navLinks = document.querySelectorAll('#sidebar a');
+                
+                const checkVisibility = () => {
+                    const triggerBottom = window.innerHeight * 0.8;
+                    
+                    sections.forEach(section => {
+                        const sectionTop = section.getBoundingClientRect().top;
+                        
+                        if (sectionTop < triggerBottom) {
+                            section.classList.add('visible');
+                        }
+                    });
+                    
+                    if (window.scrollY > 200) {
+                        backToTop.classList.remove('opacity-0', 'invisible');
+                        backToTop.classList.add('opacity-100', 'visible');
+                    } else {
+                        backToTop.classList.remove('opacity-100', 'visible');
+                        backToTop.classList.add('opacity-0', 'invisible');
+                    }
+                    
+                    const currentPosition = window.scrollY + 50;
+                    
+                    navLinks.forEach(link => {
+                        const targetId = link.getAttribute('href');
+                        const targetElement = document.querySelector(targetId);
+                        
+                        if (targetElement) {
+                            const targetTop = targetElement.offsetTop;
+                            const targetBottom = targetTop + targetElement.offsetHeight;
+                            
+                            if (currentPosition >= targetTop && currentPosition < targetBottom) {
+                                link.classList.add('nav-active');
+                            } else {
+                                link.classList.remove('nav-active');
+                            }
+                        }
+                    });
+                };
+                
+                window.addEventListener('scroll', checkVisibility);
+                window.addEventListener('load', checkVisibility);
+                
+                // 回到顶部
+                backToTop.addEventListener('click', () => {
+                    window.scrollTo({
+                        top: 0,
+                        behavior: 'smooth'
+                    });
+                });
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
