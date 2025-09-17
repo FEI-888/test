@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>川西自驾旅行手账</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+        .fullWidth { width: 100%; }
+        .fullHeight { height: 100%; }
+        .min-width-0 { min-width: 0; }
+        .flex-shrink-0 { flex-shrink: 0; }
+        .display { display: flex; }
+        .flex { display: flex; flex-direction: row; align-items: center; }
+        .flex-wrap { flex-wrap: wrap; }
+        .flex-nowrap { flex-wrap: nowrap; }
+        .col-center { align-items: center; }
+        .col-top { align-items: flex-start; }
+        .col-bottom { align-items: flex-end; }
+        .row-center { justify-content: center; }
+        .row-left { justify-content: flex-start; }
+        .row-right { justify-content: flex-end; }
+        .row-between { justify-content: space-between; }
+        .row-around { justify-content: space-around; }
+        .text-left { text-align: left; }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .flex-col { display: flex; flex-direction: column; }
+        .font-bold { font-weight: bold; }
+        .line-1 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .line-2 { -webkit-line-clamp: 2; }
+        .line-3 { -webkit-line-clamp: 3; }
+        .line-4 { -webkit-line-clamp: 4; }
+        .line-5 { -webkit-line-clamp: 5; }
+        .line-2, .line-3, .line-4, .line-5 { overflow: hidden; word-break: break-all; text-overflow: ellipsis; display: -webkit-box; -webkit-box-orient: vertical; }
+        .height-full { height: 100%; }
+        .width-full { width: 100%; }
+        .flex-0 { flex: 0; }
+        .flex-1 { flex: 1; }
+        .flex-2 { flex: 2; }
+        .flex-3 { flex: 3; }
+        .flex-4 { flex: 4; }
+        .flex-5 { flex: 5; }
+        .flex-6 { flex: 6; }
+        .flex-7 { flex: 7; }
+        .flex-8 { flex: 8; }
+        .flex-9 { flex: 9; }
+        .flex-10 { flex: 10; }
+        .flex-11 { flex: 11; }
+        .flex-12 { flex: 12; }
+        .font-2 { font-size: 2px; }
+        .font-3 { font-size: 3px; }
+        .font-4 { font-size: 4px; }
+        .font-5 { font-size: 5px; }
+        .font-6 { font-size: 6px; }
+        .font-7 { font-size: 7px; }
+        .font-8 { font-size: 8px; }
+        .font-9 { font-size: 9px; }
+        .font-10 { font-size: 10px; }
+        .font-11 { font-size: 11px; }
+        .font-12 { font-size: 12px; }
+        .font-13 { font-size: 13px; }
+        .font-14 { font-size: 14px; }
+        .font-15 { font-size: 15px; }
+        .font-16 { font-size: 16px; }
+        .font-17 { font-size: 17px; }
+        .font-18 { font-size: 18px; }
+        .font-19 { font-size: 19px; }
+        .font-20 { font-size: 20px; }
+        .font-21 { font-size: 21px; }
+        .font-22 { font-size: 22px; }
+        .font-23 { font-size: 23px; }
+        .font-24 { font-size: 24px; }
+        .font-25 { font-size: 25px; }
+        .font-26 { font-size: 26px; }
+        .font-27 { font-size: 27px; }
+        .font-28 { font-size: 28px; }
+        .font-29 { font-size: 29px; }
+        .font-30 { font-size: 30px; }
+        .font-31 { font-size: 31px; }
+        .font-32 { font-size: 32px; }
+        .font-33 { font-size: 33px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Arial Rounded MT Bold', 'Helvetica Rounded', Arial, sans-serif; }
+        body { background-color: #F1F8E9; color: #333; padding-bottom: 50px; }
+        .container { max-width: 500px; margin: 0 auto; padding: 20px 16px; }
+        .header { text-align: center; margin: 0 -15px 30px -15px; padding: 20px 15px; background: linear-gradient(135deg, #4CAF50, #81C784); color: white; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); }
+        .header h1 { font-size: 24px; margin-bottom: 5px; }
+        .header p { font-size: 14px; opacity: 0.9; }
+        .trip-card { background: white; border-radius: 15px; margin-bottom: 25px; overflow: hidden; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08); transform: translateY(20px); opacity: 0; transition: all 0.6s ease-out; position: relative; border-left: 4px solid #4CAF50; }
+        .trip-card.animate { transform: translateY(0); opacity: 1; }
+        .card-date { background: linear-gradient(135deg, #4CAF50, #81C784); color: white; padding: 12px 20px; font-weight: bold; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+        .card-date .route { margin-left: 10px; font-size: 12px; opacity: 0.9; font-weight: normal; }
+        .spot-list { padding: 15px 20px; }
+        .spot-item { margin-bottom: 20px; position: relative; }
+        .spot-item:last-child { margin-bottom: 5px; }
+        .spot-name { font-weight: bold; font-size: 16px; margin-bottom: 8px; color: #333; }
+        .estimatedArrivalTime { text-align: right; color: #666; font-size: 14px; font-weight: 500; }
+        .spot-image { width: 100%; height: 180px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; cursor: pointer; transition: transform 0.3s ease; }
+        .spot-image:hover { transform: scale(1.02); }
+        .spot-details { font-size: 13px; color: #666; display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; }
+        .spot-details div { display: flex; align-items: center; margin-bottom: 3px; }
+        .spot-details svg { width: 14px; height: 14px; margin-right: 5px; fill: #4CAF50; }
+        .note-badge { background: #FF9800; color: white; padding: 3px 8px; border-radius: 4px; font-size: 12px; margin-top: 5px; display: inline-block; grid-column: 1 / -1; }
+        .accommodation { background: #E8F5E9; padding: 12px 20px; font-size: 14px; display: flex; justify-content: space-between; border-top: 1px dashed #C8E6C9; }
+        .accommodation span:first-child { font-weight: bold; color: #2E7D32; }
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .modal.active { opacity: 1; visibility: visible; }
+        .modal img { max-width: 90%; max-height: 80vh; border-radius: 10px; transform: scale(0.9); transition: transform 0.3s ease; }
+        .modal.active img { transform: scale(1); }
+        .wake_up_time { margin-left: 10px; font-size: 12px; background: #E8F5E9; padding: 3px 8px; border-radius: 12px; color: #2E7D32; font-weight: bold; }
+        .notes-section { background: white; border-radius: 15px; padding: 15px 20px; margin-top: 20px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08); }
+        .notes-section h3 { color: #2E7D32; margin-bottom: 10px; font-size: 16px; display: flex; align-items: center; }
+        .notes-section h3 svg { margin-right: 8px; fill: #FF9800; }
+        .notes-section ul { padding-left: 25px; font-size: 13px; color: #555; }
+        .notes-section li { margin-bottom: 8px; position: relative; }
+        .notes-section li::before { content: '•'; color: #FF9800; font-weight: bold; position: absolute; left: -15px; }
+        .preparation-list { padding-left: 5px; margin-top: 10px; }
+        .preparation-list li { display: flex; align-items: flex-start; margin-bottom: 8px; font-size: 13px; color: #555; }
+        .preparation-list svg { margin-right: 8px; margin-top: 3px; fill: #4CAF50; flex-shrink: 0; }
+        .summary-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .stat-item { background: #E8F5E9; padding: 10px; border-radius: 8px; text-align: center; }
+        .stat-item .value { font-size: 18px; font-weight: bold; color: #2E7D32; margin-bottom: 3px; }
+        .stat-item .label { font-size: 12px; color: #555; }
+        .summary-section { background: white; border-radius: 15px; padding: 20px; margin-top: 30px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08); border-left: 4px solid #2E7D32; }
+        .summary-section h2 { color: #2E7D32; margin-bottom: 15px; font-size: 18px; text-align: center; }
+    </style>
+</head>
+<body>
+    <div id="app" class="container">
+        <div class="header">
+            <h1>川西自驾旅行手账</h1>
+            <p>9月30日 - 10月7日 | 8天7晚</p>
+        </div>
+
+        <!-- 行程卡片 -->
+        <div v-for="day in tripData" :key="day.date" class="trip-card">
+            <div class="card-date">
+                <span>{{ day.date }} <span class="route">{{ day.route }}</span></span>
+                <span v-if="day.wake_up_time" class="wake_up_time">起床: {{ day.wake_up_time }}</span>
+            </div>
+            <div class="spot-list">
+                <div v-for="spot in day.spots" :key="spot.name" class="spot-item">
+                    <div class="spot-name">{{ spot.name }}</div>
+                    <div class="estimatedArrivalTime" v-if="spot.estimatedArrivalTime">预计抵达: {{ spot.estimatedArrivalTime}}</div>
+                    <img :src="spot.image" class="spot-image" @click="openModal(spot.image)" alt="{{ spot.name }}">
+                    <div class="spot-details">
+                        <div v-if="spot.altitude"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2L4 5V11.09C4 16.14 7.41 20.85 12 22C16.59 20.85 20 16.14 20 11.09V5L12 2M12 4.5L16.5 6.5V11.09C16.5 15.09 13.59 18.59 10 19.35V6.5L12 4.5M8 7.6L10 8.5V18.06C8.21 17.5 6.5 15.87 6.5 14.09V7.6L8 7.6M17 8.5L18 8V14.09C18 15.3 17.44 16.47 16.5 17.3V8.5H17Z"/></svg>海拔：{{ spot.altitude }}</div>
+                        <div v-if="spot.playTime"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M3.05,13H1V11H3.05C3.5,6.83 6.83,3.5 11,3.05V1H13V3.05C17.17,3.5 20.5,6.83 20.95,11H23V13H20.95C20.5,17.17 17.17,20.5 13,20.95V23H11V20.95C6.83,20.5 3.5,17.17 3.05,13M12,5A7,7 0 0,0 5,12A7,7 0 0,0 12,19A7,7 0 0,0 19,12A7,7 0 0,0 12,5Z"/></svg>游览：{{ spot.playTime }}</div>
+                        <div v-if="spot.drivingTime"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18.92,6.01C18.72,5.42 18.16,5 17.5,5H15V1H9V5H6.5C5.84,5 5.29,5.42 5.08,6.01L3,12V20A1,1 0 0,0 4,21H5A1,1 0 0,0 6,20V19H18V20A1,1 0 0,0 19,21H20A1,1 0 0,0 21,20V12L18.92,6.01M6.5,16C5.67,16 5,15.33 5,14.5C5,13.67 5.67,13 6.5,13C7.33,13 8,13.67 8,14.5C8,15.33 7.33,16 6.5,16M17.5,16C16.67,16 16,15.33 16,14.5C16,13.67 16.67,13 17.5,13C18.33,13 19,13.67 19,14.5C19,15.33 18.33,16 17.5,16M5,11L6.5,6.5H17.5L19,11H5Z"/></svg>开车：{{ spot.drivingTime }}</div>
+                        <div v-if="spot.distance"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16.07,14.93L18.14,17L13.14,22H11.14L6.14,17L8.21,14.93L11.14,17.86L16.07,14.93M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"/></svg>行车距离：{{ spot.distance }}</div>
+                        <div v-for="noteItem in spot.note" :key="noteItem" class="note-badge">{{ noteItem }}</div>
+                    </div>
+                    <ul class="preparation-list" v-if="spot.preparation && spot.preparation.length">
+                        <li v-for="item in spot.preparation" :key="item">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"/></svg>
+                            <span>{{ item }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="accommodation" v-if="day.accommodation">
+                <span>住宿: {{ day.accommodation }}</span>
+                <span v-if="day.arrive_time">抵达: {{ day.arrive_time }}</span>
+                <span v-if="day.departure_time && !day.arrive_time">出发: {{ day.departure_time }}</span>
+            </div>
+        </div>
+
+        <!-- 旅行注意事项 -->
+        <div class="notes-section">
+            <h3>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 13H11V7H13M13 17H11V15H13M12 2A10 10 0 0 0 2 12A10 10 0 0 0 12 22A10 10 0 0 0 22 12A10 10 0 0 0 12 2Z"/></svg>
+                旅行注意事项
+            </h3>
+            <ul>
+                <li>高原地区昼夜温差大，建议携带保暖衣物，注意防晒</li>
+                <li>自驾请遵守交通规则，部分路段弯道较多，谨慎驾驶</li>
+                <li>色达参观需遵守规定时间，建议提前30分钟抵达</li>
+                <li>准备抗高原反应药品，保持充足睡眠，避免剧烈运动</li>
+            </ul>
+        </div>
+
+        <!-- 旅行总结 -->
+        <div class="summary-section">
+            <h2>旅行总结</h2>
+            <div class="summary-stats">
+                <div class="stat-item">
+                    <div class="value">2378公里</div>
+                    <div class="label">总驾驶里程</div>
+                </div>
+                <div class="stat-item">
+                    <div class="value">48小时11分钟</div>
+                    <div class="label">总驾驶时长</div>
+                </div>
+                <div class="stat-item">
+                    <div class="value">23个</div>
+                    <div class="label">总景点数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="value">4770米</div>
+                    <div class="label">最高海拔</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 图片查看模态框 -->
+        <div class="modal" :class="{active: isModalActive}" @click="closeModal">
+            <img :src="currentImage" alt="景点图片">
+        </div>
+    </div>
+
+    <script>
+        const {createApp} = Vue;
+        createApp({
+            data() {
+                return {
+                    tripData: [],
+                    isModalActive: false,
+                    currentImage: ''
+                };
+            },
+            methods: {
+                loadData(){
+                    const list = [
+                        {
+                            "date": "9月30日",
+                            "route": "重庆杨家坪出发",
+                            "spots": [
+                                {
+                                    "name": "出发准备",
+                                    "playTime": "",
+                                    "altitude": "",
+                                    "distance": "",
+                                    "drivingTime": "",
+                                    "image": "https://bpic.588ku.com/element_pic/21/12/05/65ddd2d458c47c06d8e2452e90d26055.jpg!/fw/253/quality/90/unsharp/true/compress/true",
+                                    "preparation": [
+                                        "检查车辆状况：轮胎压力、刹车系统、机油液位",
+                                        "准备必备物品：身份证、驾驶证、行驶证",
+                                        "高原旅行装备：防晒霜、帽子、冲锋衣",
+                                        "应急药品：氧气瓶、感冒药",
+                                    ]
+                                }
+                            ],
+                            "accommodation": "途中",
+                            "wake_up_time": "",
+                            "departure_time": "22:00",
+                            "arrive_time": ""
+                        },
+                        {
+                            "date": "10月1日",
+                            "route": "红海子 -> 加尕措垭口 -> 新都桥 -> 塔公草原 -> 姑弄村",
+                            "spots": [
+                                {
+                                    "name": "康定",
+                                    "playTime": "30分钟",
+                                    "altitude": "2560米",
+                                    "distance": "300公里",
+                                    "drivingTime": "7小时",
+                                    "estimatedArrivalTime": "5:00",
+                                    "image": "https://img2.baidu.com/it/u=4074200991,620551629&fm=253&fmt=auto&app=138&f=JPEG?w=800&h=1067",
+                                    "note": [
+                                        "前往妇幼保健院补充氧气",
+                                    ]
+                                },
+                                {
+                                    "name": "红海子",
+                                    "playTime": "30分钟",
+                                    "altitude": "4200米",
+                                    "distance": "56公里",
+                                    "drivingTime": "1小时30分钟",
+                                    "estimatedArrivalTime": "",
+                                    "image": "https://gips2.baidu.com/it/u=2097740625,3275003414&fm=3074&app=3074&f=JPEG"
+                                },
+                                {
+                                    "name": "加尕措垭口",
+                                    "playTime": "30分钟",
+                                    "altitude": "4388米",
+                                    "distance": "6公里",
+                                    "drivingTime": "12分钟",
+                                    "image": "https://img0.baidu.com/it/u=395628428,442967457&fm=253&fmt=auto&app=138&f=JPEG?w=1067&h=800"
+                                },
+                                {
+                                    "name": "新都桥",
+                                    "playTime": "1小时",
+                                    "altitude": "3460",
+                                    "distance": "44公里",
+                                    "drivingTime": "1小时",
+                                    "image": "https://img2.baidu.com/it/u=2748043790,692760977&fm=253&fmt=auto&app=138&f=JPEG?w=750&h=500"
+                                },
+                                {
+                                    "name": "塔公草原",
+                                    "playTime": "1小时",
+                                    "altitude": "3730米",
+                                    "distance": "40公里",
+                                    "drivingTime": "1小时",
+                                    "image": "https://p26-official-plugin-sign.byteimg.com/tos-cn-i-5jbd59dj06/114073be20244422a9e9d094b5e211b0~tplv-5jbd59dj06-aigc.png?lk3s=8c875d0b&x-expires=1789527407&x-signature=2EIAbL%2Bwnt2CUJ6OLSPcc1vWkIE%3D"
+                                },
+                                {
+                                    "name": "姑弄村",
+                                    "playTime": "全天",
+                                    "altitude": "3730米",
+                                    "distance": "10公里",
+                                    "drivingTime": "30分钟",
+                                    "image": "https://aigc-image.bj.bcebos.com/miaobi/5mao/b%275aeR5byE5p2R5pyA5bu66K6u5Y6755qE5LiJ5Liq5Zyw5pa5XzE3MjU1NTc1MDAuNjIxNzU1OA%3D%3D%27/0.png"
+                                }
+                            ],
+                            "accommodation": "姑弄村",
+                            "wake_up_time": "",
+                            "departure_time": "",
+                            "arrive_time": "20:00",
+                        },
+                        {
+                            "date": "10月2日",
+                            "route": "姑弄村 -> 理塘 -> 新龙",
+                            "spots": [
+                                {
+                                    "name": "雅江县",
+                                    "playTime": "30分钟",
+                                    "altitude": "2632米",
+                                    "distance": "102公里",
+                                    "drivingTime": "2小时30分钟",
+                                    "image": "https://s.coze.cn/image/mLVKX88Lrng/"
+                                },
+                                {
+                                    "name": "天路十八弯",
+                                    "playTime": "10分钟",
+                                    "altitude": "3990米",
+                                    "distance": "30公里",
+                                    "drivingTime": "50分钟",
+                                    "image": "https://s.coze.cn/image/ZThL3qCxZ3w/"
+                                },
+                                {
+                                    "name": "剪子弯山观景台",
+                                    "playTime": "10分钟",
+                                    "altitude": "4288米",
+                                    "distance": "10公里",
+                                    "drivingTime": "14分钟",
+                                    "image": "https://s.coze.cn/image/29NYR8oPQlg/"
+                                },
+                                {
+                                    "name": "卡子拉山观景平台",
+                                    "playTime": "10分钟",
+                                    "altitude": "4718米",
+                                    "distance": "40公里",
+                                    "drivingTime": "1小时",
+                                    "image": "https://s.coze.cn/image/pVsoSr-N9fc/"
+                                },
+                                {
+                                    "name": "理塘东城门",
+                                    "playTime": "30分钟",
+                                    "altitude": "4014米",
+                                    "distance": "56公里",
+                                    "drivingTime": "1小时",
+                                    "image": "https://s.coze.cn/image/SfnvFP8e4FE/"
+                                },
+                                {
+                                    "name": "长青春科尔寺",
+                                    "playTime": "30分钟",
+                                    "altitude": "4014米",
+                                    "distance": "3公里",
+                                    "drivingTime": "15分钟",
+                                    "image": "https://s.coze.cn/image/vhzdVGePd8w/"
+                                },
+                                {
+                                    "name": "铁匠山垭口",
+                                    "playTime": "10分钟",
+                                    "altitude": "4770米",
+                                    "distance": "36公里",
+                                    "drivingTime": "50分钟",
+                                    "image": "https://s.coze.cn/image/oqiJYnWzsJ8/"
+                                },
+                                {
+                                    "name": "新龙县",
+                                    "playTime": "-",
+                                    "altitude": "3080米",
+                                    "distance": "190公里",
+                                    "drivingTime": "3小时30分钟",
+                                    "image": "https://photo.tuchong.com/16529298/f/576510406.jpg"
+                                }
+                            ],
+                            "accommodation": "新龙县",
+                            "wake_up_time": "8:00",
+                            "departure_time": "8:30",
+                            "arrive_time": "20:00"
+                        },
+                        {
+                            "date": "10月3日",
+                            "route": "新龙 -> 色达(14:00进入) -> 壤塘县",
+                            "spots": [
+                                {
+                                    "name": "色达佛学院",
+                                    "playTime": "5小时",
+                                    "altitude": "3900米",
+                                    "distance": "235公里",
+                                    "drivingTime": "4小时20分钟",
+                                    "image": "https://p3-official-plugin-sign.byteimg.com/tos-cn-i-5jbd59dj06/b0612d60dea24468820102980e3a0ea0~tplv-5jbd59dj06-aigc.png?lk3s=8c875d0b&x-expires=1789527410&x-signature=nJ48rQZbt4rGqYDcDjhNqFp%2F%2B%2Fw%3D",
+                                    "note":['可进入时间: 9:00/14:00/18:00 (优先14:00)']
+                                },
+                                {
+                                    "name": "壤塘县",
+                                    "playTime": "",
+                                    "altitude": "3290米",
+                                    "distance": "170公里",
+                                    "drivingTime": "3小时40分钟",
+                                    "image": "https://www.abazhou.gov.cn/abazhou/c101960/202101/971ef09d2ff64e849da40c3378d639e7/images/97c6133855d241409e21b0fa79e25c56.jpg",
+                                }
+                            ],
+                            "accommodation": "壤塘县",
+                            "wake_up_time": "8:00",
+                            "departure_time": "8:30",
+                            "arrive_time": "20:00"
+                        },
+                        {
+                            "date": "10月4日",
+                            "route": "壤塘县 -> 莲宝叶则 -> 麦尔玛镇",
+                            "spots": [
+                                {
+                                    "name": "莲宝叶则",
+                                    "playTime": "4小时",
+                                    "altitude": "4520米",
+                                    "distance": "80公里",
+                                    "drivingTime": "4小时",
+                                    "image": "https://p26-official-plugin-sign.byteimg.com/tos-cn-i-5jbd59dj06/05d9a765ee7c42b682a0b3cc6a2b5a61~tplv-5jbd59dj06-aigc.png?lk3s=8c875d0b&x-expires=1789527412&x-signature=j1y9HLDHMgkgb%2FLrKZ76Xl9bkss%3D"
+                                },
+                                {
+                                    "name": "麦尔玛镇",
+                                    "playTime": "",
+                                    "altitude": "3500米",
+                                    "distance": "60公里",
+                                    "drivingTime": "1小时30分钟",
+                                    "image": "https://hellorfimg.zcool.cn/provider_image/large/hi2243421679.jpg?x-image-process=image/format,webp"
+                                }
+                            ],
+                            "accommodation": "麦尔玛镇",
+                            "wake_up_time": "8:30",
+                            "departure_time": "9:00",
+                            "arrive_time": "18:30"
+                        },
+                        {
+                            "date": "10月5日",
+                            "route": "麦尔玛镇 -> 若尔盖 -> 理县",
+                            "spots": [
+                                {
+                                    "name": "若尔盖草原",
+                                    "playTime": "4小时",
+                                    "altitude": "3500米",
+                                    "distance": "115公里",
+                                    "drivingTime": "2小时",
+                                    "image": "https://p6-official-plugin-sign.byteimg.com/tos-cn-i-5jbd59dj06/2a76bf0229ea4bbe80fd5e6d1b1b44f5~tplv-5jbd59dj06-aigc.png?lk3s=8c875d0b&x-expires=1789527412&x-signature=wDPDMEj1kOFRoRewkZI9bQXNs5g%3D"
+                                },
+                                {
+                                    "name": "理县",
+                                    "playTime": "",
+                                    "altitude": "1888米",
+                                    "distance": "300公里",
+                                    "drivingTime": "4小时30分钟",
+                                    "image": "https://s.coze.cn/image/01K1JDMvv6E/"
+                                }
+                            ],
+                            "accommodation": "理县",
+                            "wake_up_time": "8:30",
+                            "departure_time": "9:00",
+                            "arrive_time": "20:00"
+                        },
+                        {
+                            "date": "10月6日",
+                            "route": "理县 -> 成都",
+                            "spots": [
+                                {
+                                    "name": "成都",
+                                    "playTime": "全天",
+                                    "altitude": "500米",
+                                    "distance": "185公里",
+                                    "drivingTime": "2小时50分钟",
+                                    "image": "https://s.coze.cn/image/nsLpcI_ajJ4/"
+                                }
+                            ],
+                            "accommodation": "成都",
+                            "wake_up_time": "8:30",
+                            "departure_time": "9:00",
+                            "arrive_time": "12:00"
+                        },
+                        {
+                            "date": "10月7日",
+                            "route": "成都 -> 重庆杨家坪",
+                            "spots": [
+                                {
+                                    "name": "重庆",
+                                    "playTime": "全天",
+                                    "altitude": "-",
+                                    "distance": "310公里",
+                                    "drivingTime": "4小时",
+                                    "image": "https://copyright.bdstatic.com/vcg/creative/c61d7f91731ae270952f8c8780620c03.jpg@h_1280",
+                                    "summary": {
+                                        "total_distance": "1800公里",
+                                        "total_days": "8",
+                                        "attractions": "15个景点",
+                                        "highest_point": "4718米"
+                                    }
+                                }
+                            ],
+                            "accommodation": "重庆杨家坪",
+                            "wake_up_time": "11:30",
+                            "departure_time": "13:00",
+                            "arrive_time": "18:00"
+                        }
+                    ];
+                    
+                    list.forEach(item=>{
+                        item.spots.forEach((spot, index) => {
+                            if (!spot.estimatedArrivalTime && item.arrive_time){
+                                spot.estimatedArrivalTime = this.getEstimatedArrival(spot, item, index);
+                            }
+                        });
+                    })
+                    this.tripData = list;
+                    console.log(this.tripData)
+                },
+                getEstimatedArrival(spot, day, spotIndex) {
+                    // 如果当前景点已经有预计抵达时间，直接返回
+                    if (spot.estimatedArrivalTime) {
+                        return spot.estimatedArrivalTime;
+                    }
+                    
+                    // 获取当天的出发时间（如果没有，默认为 9:00）
+                    let baseTime = day.departure_time || "9:00";
+                    let currentTime = dayjs(`2025-01-01 ${baseTime}`);
+                    
+                    // 将当前景点的开车时间转换为分钟
+                    let driveMinutes = 0;
+                    if (spot.drivingTime) {
+                        if (spot.drivingTime === "全天") {
+                            driveMinutes = 12 * 60; // 假设全天为12小时
+                        } else {
+                            // 支持 "X小时Y分钟", "X小时", "Y分钟" 格式
+                            const match = spot.drivingTime.match(/(\d+\.?\d*)小时(?:(\d+)分钟)?/);
+                            if (match) {
+                                driveMinutes = parseFloat(match[1]) * 60; // 小时转换为分钟
+                                if (match[2]) {
+                                    driveMinutes += parseInt(match[2]); // 加上分钟
+                                }
+                            } else if (spot.drivingTime.includes("分钟")) {
+                                driveMinutes = parseInt(spot.drivingTime.replace("分钟", ""));
+                            }
+                        }
+                    }
+                    
+                    // 如果是当天的第一个景点，出发时间 + 开车时间
+                    if (spotIndex === 0) {
+                        currentTime = currentTime.add(driveMinutes, "minute");
+                        return currentTime.format("HH:mm");
+                    }
+                    
+                    // 获取前一个景点的相关信息
+                    const prevSpot = day.spots[spotIndex - 1];
+                    
+                    // 计算前一个景点的预计抵达时间
+                    let prevArrivalTime = prevSpot.estimatedArrivalTime || this.getEstimatedArrival(prevSpot, day, spotIndex - 1);
+                    let prevTime = dayjs(`2025-01-01 ${prevArrivalTime}`);
+                    
+                    // 将前一个景点的游览时间转换为分钟
+                    let durationMinutes = 0;
+                    if (prevSpot.playTime) {
+                        if (prevSpot.playTime === "全天") {
+                            durationMinutes = 12 * 60; // 假设全天为12小时
+                        } else {
+                            // 支持 "X小时Y分钟", "X小时", "Y分钟" 格式
+                            const match = prevSpot.playTime.match(/(\d+\.?\d*)小时(?:(\d+)分钟)?/);
+                            if (match) {
+                                durationMinutes = parseFloat(match[1]) * 60; // 小时转换为分钟
+                                if (match[2]) {
+                                    durationMinutes += parseInt(match[2]); // 加上分钟
+                                }
+                            } else if (prevSpot.playTime.includes("分钟")) {
+                                durationMinutes = parseInt(prevSpot.playTime.replace("分钟", ""));
+                            }
+                        }
+                    }
+                    
+                    // 计算当前景点的抵达时间
+                    currentTime = prevTime.add(durationMinutes + driveMinutes, "minute");
+                    
+                    // 返回格式化的时间（HH:mm）
+                    return currentTime.format("HH:mm");
+                },
+                openModal(imageUrl) {
+                    this.currentImage = imageUrl;
+                    this.isModalActive = true;
+                    document.body.style.overflow = 'hidden';
+                },
+                closeModal() {
+                    this.isModalActive = false;
+                    document.body.style.overflow = '';
+                },
+                checkVisibility() {
+                    const cards = document.querySelectorAll('.trip-card');
+                    cards.forEach(card => {
+                        const rect = card.getBoundingClientRect();
+                        const isVisible = (
+                            rect.top < window.innerHeight * 0.8 &&
+                            rect.bottom > 0
+                        );
+                        if (isVisible) {
+                            card.classList.add('animate');
+                        }
+                    });
+                }
+            },
+            mounted() {
+                this.loadData()
+                this.$nextTick(()=>{
+                    this.checkVisibility();
+                })
+                window.addEventListener('scroll', this.checkVisibility);
+            },
+            beforeUnmount() {
+                window.removeEventListener('scroll', this.checkVisibility);
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
